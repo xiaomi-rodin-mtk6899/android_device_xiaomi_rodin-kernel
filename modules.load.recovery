@@ -239,7 +239,4 @@ debug_ext.ko
 kshrink_slabd.ko
 xiaomi_wifi_gpio.ko
 dynamic_readahead.ko
-scp_dummy.ko
-xiaomi_touch_rodin.ko
-goodix_core_rodin.ko
-focaltech_touch_rodin.ko
+gt9966_rec.ko
