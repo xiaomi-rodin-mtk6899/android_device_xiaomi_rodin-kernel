@@ -182,6 +182,20 @@ if [ -f ./modules/vendor_boot/modules.load.recovery ]; then
     echo "Moved modules.load.recovery to root"
 fi
 
+# Restore standalone recovery touch modules and ensure load order (FTS before Goodix)
+git checkout HEAD -- modules/vendor_boot/ft3683g_rec.ko modules/vendor_boot/gt9966_rec.ko 2>/dev/null || true
+if [ -f ./modules.load.recovery ]; then
+    sed -i '/^ft3683g_rec\.ko$/d; /^gt9966_rec\.ko$/d' ./modules.load.recovery
+    for rec_mod in ft3683g_rec.ko gt9966_rec.ko; do
+        if [ -f "./modules/vendor_boot/${rec_mod}" ]; then
+            echo "${rec_mod}" >> ./modules.load.recovery
+            echo "Added ${rec_mod} to modules.load.recovery"
+        else
+            echo "WARNING: missing modules/vendor_boot/${rec_mod} (rebuild from MTK_kernel_device_modules)"
+        fi
+    done
+fi
+
 # system_dlkm: modules.load -> modules.load.system
 if [ -f ./modules/system_dlkm/modules.load ]; then
     mv ./modules/system_dlkm/modules.load ./modules.load.system
@@ -222,3 +236,4 @@ git checkout images/Image.lz4
 
 rm -rf $extract_out
 echo "Extracted files successfully"
+echo ""
